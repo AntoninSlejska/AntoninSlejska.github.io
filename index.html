@@ -1,12 +1,52 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Antonín Slejška - Webanwendungen und Lebenslauf">
+  <meta name="description" content="Antonín Slejška - Web apps and CV / Webanwendungen und Lebenslauf">
   <title>Antonín Slejška</title>
   <link rel="me" href="https://nerdculture.de/@AntoninSlejska">
+  <script>
+    (function () {
+      var lang = '';
+      try {
+        var param = new URLSearchParams(window.location.search).get('lang');
+        if (param === 'en' || param === 'de') {
+          lang = param;
+        }
+      } catch (e) {}
+      if (!lang) {
+        try {
+          var saved = window.localStorage.getItem('site_lang');
+          if (saved === 'en' || saved === 'de') {
+            lang = saved;
+          }
+        } catch (e) {}
+      }
+      if (!lang) {
+        var list = navigator.languages && navigator.languages.length
+          ? navigator.languages
+          : [navigator.language || ''];
+        for (var i = 0; i < list.length; i++) {
+          var code = String(list[i] || '').toLowerCase();
+          if (code.indexOf('de') === 0) {
+            lang = 'de';
+            break;
+          }
+          if (code.indexOf('en') === 0) {
+            lang = 'en';
+            break;
+          }
+        }
+      }
+      if (lang !== 'de' && lang !== 'en') {
+        lang = 'en';
+      }
+      document.documentElement.dataset.lang = lang;
+      document.documentElement.lang = lang;
+    })();
+  </script>
   <style>
     :root {
       color-scheme: light dark;
@@ -25,6 +65,8 @@
       --color-border-dark: #334155;
       --color-accent-light: #0f4c5c;
       --color-accent-dark: #5eead4;
+      --color-accent-text-light: #ffffff;
+      --color-accent-text-dark: #0f172a;
 
       --color-bg: var(--color-bg-light);
       --color-surface: var(--color-surface-light);
@@ -33,6 +75,7 @@
       --color-muted: var(--color-muted-light);
       --color-border: var(--color-border-light);
       --color-accent: var(--color-accent-light);
+      --color-accent-text: var(--color-accent-text-light);
     }
 
     @media (prefers-color-scheme: dark) {
@@ -44,6 +87,7 @@
         --color-muted: var(--color-muted-dark);
         --color-border: var(--color-border-dark);
         --color-accent: var(--color-accent-dark);
+        --color-accent-text: var(--color-accent-text-dark);
       }
     }
 
@@ -56,6 +100,7 @@
         --color-muted: light-dark(var(--color-muted-light), var(--color-muted-dark));
         --color-border: light-dark(var(--color-border-light), var(--color-border-dark));
         --color-accent: light-dark(var(--color-accent-light), var(--color-accent-dark));
+        --color-accent-text: light-dark(var(--color-accent-text-light), var(--color-accent-text-dark));
       }
     }
 
@@ -85,6 +130,14 @@
       gap: 2rem;
     }
 
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
     header h1 {
       margin: 0 0 0.25rem;
       font-size: 1.875rem;
@@ -96,6 +149,54 @@
       margin: 0;
       color: var(--color-muted);
       font-size: 1rem;
+    }
+
+    .lang-switch {
+      display: none;
+      gap: 0.375rem;
+      flex-shrink: 0;
+    }
+
+    html[data-lang] .lang-switch {
+      display: inline-flex;
+    }
+
+    html[data-lang="en"] [data-i18n="de"] {
+      display: none;
+    }
+
+    html[data-lang="de"] [data-i18n="en"] {
+      display: none;
+    }
+
+    .lang-switch button {
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      min-block-size: 2.25rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--color-border);
+      background-color: var(--color-surface);
+      color: var(--color-text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-switch button:hover {
+      background-color: var(--color-surface-hover);
+      border-color: var(--color-accent);
+    }
+
+    .lang-switch button[aria-pressed="true"] {
+      background-color: var(--color-accent);
+      border-color: var(--color-accent);
+      color: var(--color-accent-text);
+    }
+
+    .lang-switch button:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
     }
 
     nav ul {
@@ -165,27 +266,44 @@
       outline-offset: 2px;
       border-radius: 0.125rem;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lang-switch button,
+      .card-link {
+        transition: none;
+      }
+    }
   </style>
 </head>
 <body>
   <main>
     <header>
-      <h1>Antonín Slejška</h1>
-      <p>Webanwendungen und Lebenslauf</p>
+      <div>
+        <h1>Antonín Slejška</h1>
+        <p data-i18n="en" lang="en">Web apps and CV</p>
+        <p data-i18n="de" lang="de">Webanwendungen und Lebenslauf</p>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language / Sprache">
+        <button type="button" data-set-lang="en" lang="en" aria-pressed="false">English</button>
+        <button type="button" data-set-lang="de" lang="de" aria-pressed="false">Deutsch</button>
+      </div>
     </header>
 
-    <nav aria-label="Anwendungen und Seiten">
+    <nav id="primary-nav" aria-label="Apps and pages / Anwendungen und Seiten">
       <ul>
         <li>
           <a class="card-link" href="/gaplingo/">
             <span class="card-title">GapLingo</span>
-            <span class="card-desc">Sprachlern-App mit interaktiven Übungen aus frei lizenzierten Texten.</span>
+            <span class="card-desc" data-i18n="en" lang="en">Language-learning app turning open-licensed texts into interactive exercises.</span>
+            <span class="card-desc" data-i18n="de" lang="de">Sprachlern-App mit interaktiven Übungen aus frei lizenzierten Texten.</span>
           </a>
         </li>
         <li>
           <a class="card-link" href="/lebenslauf/">
-            <span class="card-title">Lebenslauf</span>
-            <span class="card-desc">Berufserfahrung, Ausbildung, Kenntnisse und Referenzen.</span>
+            <span class="card-title" data-i18n="en" lang="en">CV (Lebenslauf)</span>
+            <span class="card-title" data-i18n="de" lang="de">Lebenslauf</span>
+            <span class="card-desc" data-i18n="en" lang="en">Work experience, education, skills, and references (in German).</span>
+            <span class="card-desc" data-i18n="de" lang="de">Berufserfahrung, Ausbildung, Kenntnisse und Referenzen.</span>
           </a>
         </li>
       </ul>
@@ -196,5 +314,57 @@
       <a href="https://github.com/AntoninSlejska">GitHub</a>
     </footer>
   </main>
+
+  <script>
+    (function () {
+      var nav = document.getElementById('primary-nav');
+      var metaDesc = document.querySelector('meta[name="description"]');
+      var buttons = document.querySelectorAll('[data-set-lang]');
+      var labels = {
+        en: {
+          nav: 'Apps and pages',
+          desc: 'Antonín Slejška - Web apps and CV'
+        },
+        de: {
+          nav: 'Anwendungen und Seiten',
+          desc: 'Antonín Slejška - Webanwendungen und Lebenslauf'
+        }
+      };
+
+      function applyLang(lang, persist) {
+        if (lang !== 'en' && lang !== 'de') {
+          lang = 'en';
+        }
+        document.documentElement.dataset.lang = lang;
+        document.documentElement.lang = lang;
+
+        for (var i = 0; i < buttons.length; i++) {
+          var btn = buttons[i];
+          btn.setAttribute('aria-pressed', String(btn.getAttribute('data-set-lang') === lang));
+        }
+
+        if (nav) {
+          nav.setAttribute('aria-label', labels[lang].nav);
+        }
+        if (metaDesc) {
+          metaDesc.setAttribute('content', labels[lang].desc);
+        }
+
+        if (persist) {
+          try {
+            window.localStorage.setItem('site_lang', lang);
+          } catch (e) {}
+        }
+      }
+
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].addEventListener('click', function () {
+          applyLang(this.getAttribute('data-set-lang'), true);
+        });
+      }
+
+      applyLang(document.documentElement.dataset.lang || 'en', false);
+    })();
+  </script>
 </body>
 </html>
