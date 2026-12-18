@@ -207,7 +207,8 @@
       gap: 1rem;
     }
 
-    .card-link {
+    .card-link,
+    .member-link {
       display: block;
       padding: 1.25rem 1.375rem;
       background-color: var(--color-surface);
@@ -218,15 +219,36 @@
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
-    .card-link:hover {
+    .card-link:hover,
+    .member-link:hover {
       background-color: var(--color-surface-hover);
       border-color: var(--color-accent);
     }
 
-    .card-link:focus-visible {
+    .card-link:focus-visible,
+    .member-link:focus-visible {
       outline: 2px solid var(--color-accent);
       outline-offset: 2px;
       border-color: var(--color-accent);
+    }
+
+    .memberships {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .member-link {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .member-link img {
+      width: 5.5rem;
+      height: 5.5rem;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background-color: #ffffff;
     }
 
     .card-title {
@@ -269,7 +291,8 @@
 
     @media (prefers-reduced-motion: reduce) {
       .lang-switch button,
-      .card-link {
+      .card-link,
+      .member-link {
         transition: none;
       }
     }
@@ -309,6 +332,23 @@
       </ul>
     </nav>
 
+    <section id="memberships" class="memberships" aria-label="Memberships / Mitgliedschaften">
+      <a class="member-link" data-i18n="en" lang="en" href="https://www.drupal.de/en/about-german-drupal-association">
+        <img src="img/drupal-de-member.png" width="400" height="400" alt="Member of the German Drupal Association (Drupal DE)" loading="lazy" decoding="async">
+        <span>
+          <span class="card-title">German Drupal Association</span>
+          <span class="card-desc">Member of Drupal DE e. V.</span>
+        </span>
+      </a>
+      <a class="member-link" data-i18n="de" lang="de" href="https://www.drupal.de/ueber-den-drupal-ev">
+        <img src="img/drupal-de-member.png" width="400" height="400" alt="Mitglied im Drupal e. V. (German Drupal Association)" loading="lazy" decoding="async">
+        <span>
+          <span class="card-title">Drupal e. V.</span>
+          <span class="card-desc">Mitglied der German Drupal Association</span>
+        </span>
+      </a>
+    </section>
+
     <footer>
       <span>© Antonín Slejška</span>
       <a href="https://github.com/AntoninSlejska">GitHub</a>
@@ -318,15 +358,18 @@
   <script>
     (function () {
       var nav = document.getElementById('primary-nav');
+      var memberships = document.getElementById('memberships');
       var metaDesc = document.querySelector('meta[name="description"]');
       var buttons = document.querySelectorAll('[data-set-lang]');
       var labels = {
         en: {
           nav: 'Apps and pages',
+          memberships: 'Memberships',
           desc: 'Antonín Slejška - Web apps and CV'
         },
         de: {
           nav: 'Anwendungen und Seiten',
+          memberships: 'Mitgliedschaften',
           desc: 'Antonín Slejška - Webanwendungen und Lebenslauf'
         }
       };
@@ -345,6 +388,9 @@
 
         if (nav) {
           nav.setAttribute('aria-label', labels[lang].nav);
+        }
+        if (memberships) {
+          memberships.setAttribute('aria-label', labels[lang].memberships);
         }
         if (metaDesc) {
           metaDesc.setAttribute('content', labels[lang].desc);
